@@ -38,6 +38,11 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type { ISidebarRight } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { PropsLocale, PropsRuntime, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
+import {
+  provideAtlasPreferences,
+  resolveLocalStorage,
+  watchStorageKeys,
+} from '@miorin/dsh-client-preferences'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import { summarizeBackgroundAttention, type SessionStatusMap } from './attention.js'
@@ -190,14 +195,6 @@ function useNarrowMedia(): boolean {
     return () => { mql.removeEventListener?.('change', sync) }
   }, [])
   return narrow
-}
-
-function readableStorage(): Storage | undefined {
-  try {
-    return typeof window === 'undefined' ? undefined : window.localStorage
-  } catch {
-    return undefined
-  }
 }
 
 const EMPTY_STATUSES: SessionStatusMap = new Map()
@@ -668,7 +665,7 @@ export const name = PACKAGE_NAME
 export const inject = ['slots', 'locale', 'layout']
 
 export function apply(ctx: Context): void {
-  const preferences = createTopbarPreferences(readableStorage())
+  const preferences = createTopbarPreferences(resolveLocalStorage())
   const tray = createTrayStore()
   let sidebarRight: ISidebarRight | undefined
 
@@ -682,17 +679,13 @@ export function apply(ctx: Context): void {
     return () => { sidebarRight = undefined }
   })
 
-  ctx.provide(`atlas:${PACKAGE_NAME}#topbar`, { version: 1, scope: preferences.scope })
+  provideAtlasPreferences(ctx, PACKAGE_NAME, 'topbar', { scope: preferences.scope })
   ctx.effect(() => ctx.locale.register(NS, LABELS), `${NS}: locale`)
 
-  ctx.effect(() => {
-    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return () => {}
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === TOPBAR_SCOPE_STORAGE_KEY || event.key === null) preferences.sync(event.key)
-    }
-    window.addEventListener('storage', onStorage)
-    return () => { window.removeEventListener('storage', onStorage) }
-  }, `${NS}: storage`)
+  ctx.effect(
+    () => watchStorageKeys([TOPBAR_SCOPE_STORAGE_KEY], key => preferences.sync(key)),
+    `${NS}: storage`,
+  )
 
   ctx.effect(() => ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
     name: 'plugins.bundle.config',
