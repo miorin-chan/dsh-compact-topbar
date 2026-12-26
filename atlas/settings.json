@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "owner": "@miorin/dsh-compact-topbar",
+  "preferences": [
+    {
+      "id": "scope",
+      "scope": "device",
+      "values": ["narrow", "always"]
+    }
+  ],
+  "items": [
+    {
+      "id": "topbar",
+      "control": "choice",
+      "group": "@miorin/dsh-atlas-profile#layout",
+      "surface": ["titlebar", "mobile"],
+      "landmark": {
+        "anchor": "compact-topbar",
+        "text": {
+          "de": "Die einzeilige Kopfleiste zeigt Seitenleisten-Schalter, Titel und das Menü für Abzeichen, Ansichten und Werkzeuge.",
+          "en": "The single-row top bar holds sidebar toggles, the title, and the button for badges, views, and tools.",
+          "es": "La barra superior de una fila reúne los botones laterales, el título y el menú de insignias, vistas y herramientas.",
+          "fr": "La barre supérieure d'une ligne réunit les boutons latéraux, le titre et le bouton des badges, vues et outils.",
+          "ja": "1行のトップバーにサイドバーの切り替え、タイトル、バッジ・表示・ツールのボタンがまとまります。",
+          "pt": "A barra superior de uma linha reúne os botões laterais, o título e o menu de selos, visualizações e ferramentas.",
+          "ru": "Однострочная верхняя панель объединяет кнопки боковых панелей, заголовок и кнопку значков, представлений и инструментов.",
+          "zh": "单行顶栏包含左右侧栏开关、会话标题以及展开徽章、视图和工具的更多按钮。"
+        },
+        "when": {
+          "de": "Standardmäßig nur auf schmalen Bildschirmen aktiv; in den Einstellungen global aktivierbar",
+          "en": "Active on narrow screens by default; switch to all widths in settings",
+          "es": "Activa en pantallas estrechas por defecto; configurable para todo ancho en configuración",
+          "fr": "Active par défaut sur écran étroit ; activable sur toutes les largeurs dans les paramètres",
+          "ja": "既定では狭い画面のみ有効。設定ですべての画面幅に適用できます",
+          "pt": "Ativa em telas estreitas por padrão; alterável para todas as larguras nas configurações",
+          "ru": "По умолчанию активна на узких экранах; можно включить для любой ширины в настройках",
+          "zh": "默认仅在窄屏生效，可在设置中切换为全局生效"
+        }
+      },
+      "keywords": {
+        "zh": ["顶栏", "标题栏", "单行", "窄屏", "移动端", "收起", "托盘"],
+        "en": ["topbar", "header", "titlebar", "single-row", "narrow", "mobile", "tray"]
+      },
+      "title": {
+        "de": "Kompakte Kopfleiste",
+        "en": "Compact top bar",
+        "es": "Barra superior compacta",
+        "fr": "Barre supérieure compacte",
+        "ja": "コンパクトトップバー",
+        "pt": "Barra superior compacta",
+        "ru": "Компактная верхняя панель",
+        "zh": "紧凑顶栏"
+      },
+      "description": {
+        "de": "Fasst die obere Leiste in einer Zeile zusammen und legt Abzeichen, Ansichten und Werkzeuge in einen aufklappbaren Bereich.",
+        "en": "Keeps the top bar on one row and moves badges, view tabs, and tools into an on-demand tray.",
+        "es": "Mantiene la barra superior en una sola fila y agrupa insignias, pestañas de vista y herramientas en un panel desplegable.",
+        "fr": "Garde la barre supérieure sur une seule ligne et place badges, onglets de vue et outils dans un tiroir à la demande.",
+        "ja": "トップバーを1行に収め、バッジ・表示タブ・ツールを必要なときだけ開くトレイにまとめます。",
+        "pt": "Mantém a barra superior em uma linha e move selos, abas de visualização e ferramentas para um painel sob demanda.",
+        "ru": "Оставляет верхнюю панель в одну строку и переносит значки, вкладки представлений и инструменты в выпадающую панель.",
+        "zh": "将顶栏收拢为单行，并将徽章、视图标签与工具放入按需展开的托盘。"
+      },
+      "options": [
+        {
+          "id": "native",
+          "label": {
+            "de": "Standard",
+            "en": "Original",
+            "es": "Original",
+            "fr": "Original",
+            "ja": "標準",
+            "pt": "Original",
+            "ru": "Исходный",
+            "zh": "原有布局"
+          },
+          "target": {
+            "enabled": false
+          }
+        },
+        {
+          "id": "narrow",
+          "label": {
+            "de": "Nur schmal",
+            "en": "Narrow only",
+            "es": "Solo estrecho",
+            "fr": "Écran étroit",
+            "ja": "狭い画面のみ",
+            "pt": "Só estreita",
+            "ru": "Только узкий",
+            "zh": "仅窄屏"
+          },
+          "target": {
+            "enabled": true,
+            "scope": "narrow"
+          }
+        },
+        {
+          "id": "always",
+          "label": {
+            "de": "Immer aktiv",
+            "en": "Always on",
+            "es": "Siempre activa",
+            "fr": "Toujours active",
+            "ja": "常に有効",
+            "pt": "Sempre ativa",
+            "ru": "Всегда",
+            "zh": "始终启用"
+          },
+          "target": {
+            "enabled": true,
+            "scope": "always"
+          }
+        }
+      ]
+    }
+  ]
+}
