@@ -1,0 +1,9 @@
+# Changelog
+
+## 0.1.0
+
+- Consolidate sidebar toggles, the session title, and controls into a fixed single-row top bar on narrow screens,
+  with a floating tray for view tabs, badges, and tools and a background session status dot.
+- Offer a device-scoped setting (`narrow` by default, or `always` across all window widths) synced
+  across plugin details, General settings, and Atlas Profile under **Layout and appearance**.
+- Target the DSH 0.4.0 release line with localized metadata in eight languages.
