@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-28
+
+- Sync the top bar layout with Atlas Profile through the shared device preference store.
+- Reduce the size of the client bundle by minifying it.
+
 ## 0.1.0
 
 - Consolidate sidebar toggles, the session title, and controls into a fixed single-row top bar on narrow screens,
