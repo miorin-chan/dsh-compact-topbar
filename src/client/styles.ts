@@ -82,6 +82,7 @@ ${FRAME} .dsh-ctb-dot-wrap {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--dsw-alias-bg-base);
   box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-base);
   pointer-events: none;
@@ -93,6 +94,7 @@ ${FRAME} .dsh-ctb-view-dot {
   width: 6px;
   height: 6px;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--dsw-alias-state-business-primary);
   box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-base);
   pointer-events: none;
