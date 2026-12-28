@@ -38,6 +38,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type { ISidebarRight } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { PropsLocale, PropsRuntime, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
+import { useMediaQuery } from '@miorin/dsh-client-micro-ui/use-media'
 import {
   provideAtlasPreferences,
   resolveLocalStorage,
@@ -179,22 +180,6 @@ function useFrameState(anchorRef?: { readonly current: HTMLElement | null }): Fr
     return () => { observer.disconnect() }
   }, [anchorRef])
   return snapshot
-}
-
-function useNarrowMedia(): boolean {
-  const [narrow, setNarrow] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
-    return window.matchMedia(NARROW_QUERY).matches
-  })
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const mql = window.matchMedia(NARROW_QUERY)
-    const sync = () => { setNarrow(mql.matches) }
-    sync()
-    mql.addEventListener?.('change', sync)
-    return () => { mql.removeEventListener?.('change', sync) }
-  }, [])
-  return narrow
 }
 
 const EMPTY_STATUSES: SessionStatusMap = new Map()
@@ -596,7 +581,7 @@ function CompactTopbarController({
   const markerRef = useRef<HTMLSpanElement>(null)
   const scope: TopbarScope = useSyncExternalStore(preferences.subscribe, preferences.getScope)
   const frameState = useFrameState(markerRef)
-  const narrowMedia = useNarrowMedia()
+  const narrowMedia = useMediaQuery(NARROW_QUERY)
   const activePanelId = usePanelInfo(info => info.activePanelId)
   const active = scope === 'always' || frameState.drawer || narrowMedia
 
