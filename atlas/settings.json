@@ -2,7 +2,7 @@
   "version": 1,
   "owner": "@miorin/dsh-compact-topbar",
   "flags": {
-    "significantWorkflowChange": {
+    "workflowImpact": {
       "en": "On narrow screens, the top bar hides the view tabs, badges and tools. Tap the session title or ⋯ to find them, including the terminal and session menu.",
       "zh": "窄屏上，顶栏默认收起视图标签、徽章和工具。点会话标题或 ⋯ 展开，终端和会话菜单也在里面。",
       "ja": "画面が狭いときは、上部バーの表示タブ、バッジ、ツールが折りたたまれます。セッション名か ⋯ をタップすると、ターミナルやセッションメニューも表示されます。",
