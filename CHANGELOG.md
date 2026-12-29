@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — 2026-12-29
+
+- Reuse useMediaQuery from dsh-client-micro-ui.
+- Pair round corner-shape on topbar status dots.
+
 ## 0.1.1 — 2026-12-28
 
 - Sync the top bar layout with Atlas Profile through the shared device preference store.
