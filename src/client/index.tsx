@@ -274,7 +274,7 @@ function isInsideOpenPopover(target: EventTarget | null): boolean {
   return target.closest('[role="menu"], [role="dialog"], [role="listbox"], [data-slot-factory="contextMenu.menu"]') !== null
 }
 
-function resolvePanelTitle(ctx: Context, panelId: string): string {
+function resolvePanelTitle(ctx: PluginContext, panelId: string): string {
   const entries = ctx.slots.entriesOfSlot('sidebar.panellist')
   const match = entries.find(entry => entry.options.id === panelId)
   const label = match?.options.label
@@ -317,7 +317,7 @@ function formatAttentionText(
 }
 
 interface ActiveSlotProps {
-  readonly ctx: Context
+  readonly ctx: PluginContext
   readonly tray: TrayStore
   readonly getSidebarRight: () => ISidebarRight | undefined
 }
@@ -573,7 +573,7 @@ function CompactTopbarController({
   getSidebarRight,
   usePanelInfo,
 }: PropsRuntime<'shell.overlay'> & {
-  readonly ctx: Context
+  readonly ctx: PluginContext
   readonly preferences: TopbarPreferences
   readonly tray: TrayStore
   readonly getSidebarRight: () => ISidebarRight | undefined
@@ -647,9 +647,10 @@ function CompactTopbarController({
 }
 
 export const name = PACKAGE_NAME
-export const inject = ['slots', 'locale', 'layout']
+export const inject = ['slots', 'locale', 'layout'] satisfies (keyof Context)[]
+type PluginContext = Pick<Context, (typeof inject)[number] | 'effect' | 'inject' | 'provide'>
 
-export function apply(ctx: Context): void {
+export function apply(ctx: PluginContext): void {
   const preferences = createTopbarPreferences(resolveLocalStorage())
   const tray = createTrayStore()
   let sidebarRight: ISidebarRight | undefined
@@ -659,7 +660,7 @@ export function apply(ctx: Context): void {
     tray.reset()
   }, `${NS}: state`)
 
-  ctx.inject(['sidebarRight'], (scope) => {
+  ctx.inject(['sidebarRight'], (scope: Pick<Context, 'sidebarRight'>) => {
     sidebarRight = scope.sidebarRight
     return () => { sidebarRight = undefined }
   })
