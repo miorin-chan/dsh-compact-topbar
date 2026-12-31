@@ -34,7 +34,6 @@ import {
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session-status/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type { ISidebarRight } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { PropsLocale, PropsRuntime, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
@@ -54,7 +53,7 @@ import {
   type TopbarPreferences,
   type TopbarScope,
 } from './preferences.js'
-import { GeneralSettings, PACKAGE_NAME, PluginDetailSettings } from './settings.js'
+import { PACKAGE_NAME, PluginDetailSettings } from './settings.js'
 import { COMPACT_TOPBAR_CSS } from './styles.js'
 
 const NARROW_QUERY = '(max-width: 767px)'
@@ -677,18 +676,9 @@ export function apply(ctx: PluginContext): void {
     name: 'plugins.bundle.config',
     key: PACKAGE_NAME,
     locale: NS,
-  }, ({ view, t }) => (
-    <PluginDetailSettings view={view} preferences={preferences} t={t} />
+  }, ({ view, t }) => view === 'page' && (
+    <PluginDetailSettings preferences={preferences} t={t} />
   ))), `${NS}: plugin-settings`)
-
-  ctx.effect(() => ctx.slots.inject('settings.general.item', () => ctx.slots.register({
-    name: 'settings.general.item',
-    id: `${NS}.scope`,
-    order: 16,
-    locale: NS,
-  }, ({ t }) => (
-    <GeneralSettings preferences={preferences} t={t} />
-  ))), `${NS}: general-settings`)
 
   ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay',

@@ -78,7 +78,7 @@ test('registers locales, settings, Atlas service, and overlay without wide shado
 
   assert.equal(ctx.get('atlas:@miorin/dsh-compact-topbar#topbar') !== undefined, true)
   assert.equal(ctx.slots.entriesOfSlot('plugins.bundle.config').length, 1)
-  assert.equal(ctx.slots.entriesOfSlot('settings.general.item').length, 1)
+  assert.equal(ctx.slots.entriesOfSlot('settings.general.item').length, 0)
   assert.equal(ctx.slots.entriesOfSlot('shell.overlay').length, 1)
   // Shadowing slots stay empty until the controller decides the top bar is active.
   assert.equal(ctx.slots.entriesOfSlot('shell.leading').length, 0)
