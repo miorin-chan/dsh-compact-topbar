@@ -13,8 +13,7 @@ with an on-demand popover tray and a cohesive 48 px header for global panels.
 - **Background attention dot**: while the left sidebar is collapsed, the top-left toggle shows a status dot
   when other non-archived sessions are waiting, running, or have unread completions.
 - **Activation scope**: defaults to **Narrow only**.
-  Switch between **Narrow only** and **Always on** from the plugin detail page,
-  **Settings → General**, or Atlas Profile.
+  Switch between **Narrow only** and **Always on** from the plugin detail page or Atlas Profile.
   This choice is saved per browser or desktop app.
 - **Global panels**: in Plugins, Schedules, and other global panels, the top bar displays the sidebar toggle,
   a **Back to conversation** button, and the panel title.
