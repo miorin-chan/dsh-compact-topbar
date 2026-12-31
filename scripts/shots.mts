@@ -3,7 +3,7 @@ import { byLabel, bySel, chatNode, clickControl, fixtureText, pointerAway, sendD
 const header = bySel('[data-dsh-compact-topbar] [data-slot="conversation.header"] > header')
 const trayOpen = bySel('[data-dsh-compact-topbar] [data-slot="conversation.header"] > header[data-dsh-topbar-tray="open"]')
 const trayCard = bySel('[data-dsh-topbar-tray-card]')
-const trayToggle = bySel('[data-dsh-topbar-tray-toggle]')
+const currentTitle = bySel('[data-dsh-topbar-title-interactive] > span:last-child > span:not([aria-hidden])')
 
 export default {
   viewport: { width: 390, height: 844, mobile: true, deviceScaleFactor: 2 },
@@ -25,7 +25,7 @@ export default {
         return { height: Math.round(r.height), overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth }
       })()`)
       if (!await page.eval(`Boolean(${trayOpen})`)) {
-        await clickControl(page, trayToggle, 'Tray toggle')
+        await clickControl(page, currentTitle, 'Session title')
       }
       await pointerAway(page)
       const witness = await page.waitFor(`(() => {

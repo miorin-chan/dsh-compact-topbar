@@ -58,7 +58,6 @@ ${FRAME} .dsh-ctb-btn svg {
     color: var(--dsw-alias-label-primary);
   }
 }
-${FRAME} .dsh-ctb-btn[data-open='true'],
 ${FRAME} .dsh-ctb-btn[aria-expanded='true'] {
   background: var(--dsw-alias-interactive-bg-hover);
   color: var(--dsw-alias-label-primary);
@@ -87,10 +86,10 @@ ${FRAME} .dsh-ctb-dot-wrap {
   box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-base);
   pointer-events: none;
 }
-${FRAME} .dsh-ctb-view-dot {
-  position: absolute;
-  top: 5px;
-  right: 5px;
+/* Keep the non-default view hint by the title while the tray is closed. */
+${MAIN_HEADER}:has([data-conversation-tabs] [role='tab']:first-child[aria-selected='false']) nav > span:last-child::after {
+  content: '';
+  flex: none;
   width: 6px;
   height: 6px;
   border-radius: 999px;
@@ -99,14 +98,13 @@ ${FRAME} .dsh-ctb-view-dot {
   box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-base);
   pointer-events: none;
 }
+${MAIN_HEADER}[data-dsh-topbar-tray='open'] nav > span:last-child::after {
+  visibility: hidden;
+}
 @media (pointer: coarse), (max-width: 767px) {
   ${FRAME} .dsh-ctb-dot-wrap {
     top: 5px;
     right: 5px;
-  }
-  ${FRAME} .dsh-ctb-view-dot {
-    top: 7px;
-    right: 7px;
   }
 }
 
@@ -184,7 +182,9 @@ ${MAIN_HEADER} {
   height: 44px;
   min-height: 44px;
   max-height: 44px;
-  padding: 0 10px;
+  --dsh-ctb-inset: 10px;
+  --dsh-ctb-island-gap: 4px;
+  padding: 0 var(--dsh-ctb-inset);
   box-sizing: border-box;
   overflow: visible;
   border-bottom: 0.5px solid var(--dsw-alias-border-l3);
@@ -209,11 +209,13 @@ ${MAIN_HEADER} nav {
   min-width: 0;
   max-width: 100%;
   flex-shrink: 1 !important;
-  padding-inline-start: max(4px, calc(var(--dsh-ctb-leading-clearance, 0px) - 10px));
+  padding-inline-start: max(4px, calc(var(--dsh-ctb-leading-clearance, 0px) - var(--dsh-ctb-inset)));
   padding-inline-end: 6px;
 }
 ${MAIN_HEADER}[data-dsh-topbar-tray='open'] nav {
-  padding-inline-end: calc(6px + var(--dsh-ctb-island-reserve, 0px));
+  /* Span the tray grid so its tools cannot take space from the title. */
+  grid-column: 1 / -1;
+  margin-inline-end: calc(var(--dsh-ctb-corner-width) + var(--dsh-ctb-island-gap) + var(--dsh-ctb-island-width));
 }
 ${MAIN_HEADER} nav span,
 ${MAIN_HEADER} nav button {
@@ -226,6 +228,11 @@ ${MAIN_HEADER} nav > span:not(:last-child) > span {
 ${MAIN_HEADER} nav > span:last-child {
   flex: 1 1 auto;
   min-width: 0;
+}
+${MAIN_HEADER} nav[data-dsh-topbar-title-interactive] > span:last-child:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+  border-radius: var(--dsw-radius-md);
 }
 ${MAIN_HEADER} nav > span:last-child > span:not([aria-hidden]) {
   max-width: 100%;
@@ -242,7 +249,7 @@ ${MAIN_HEADER} nav[data-dsh-topbar-title-interactive] > span:last-child > span:n
   }
 }
 
-/* ---- Row 1: Far-right corner (tray toggle + right sidebar toggle) ---- */
+/* ---- Row 1: Far-right sidebar toggle ---- */
 ${CORNER} {
   grid-row: 1;
   grid-column: 3;
@@ -287,7 +294,7 @@ ${MAIN_HEADER}:not([data-dsh-topbar-tray='open']) ${UTILITIES_WRAP} {
   display: inline-flex;
   align-items: center;
   gap: 0;
-  margin: 0 4px 0 0 !important;
+  margin: 0 var(--dsh-ctb-island-gap) 0 0 !important;
 }
 ${MAIN_HEADER}:not([data-dsh-topbar-tray='open']) ${NON_ISLAND_UTIL},
 ${MAIN_HEADER}:not([data-dsh-topbar-tray='open']) ${HEADER_MORE_BTN} {
@@ -298,7 +305,7 @@ ${MAIN_HEADER}:not([data-dsh-topbar-tray='open']) ${HEADER_MORE_BTN} {
 ${MAIN_HEADER}[data-dsh-topbar-tray='open'] ${ISLAND_BTN} {
   position: absolute;
   top: 22px;
-  right: var(--dsh-ctb-island-right, 86px);
+  right: calc(var(--dsh-ctb-inset) + var(--dsh-ctb-corner-width) + var(--dsh-ctb-island-gap));
   transform: translateY(-50%);
   z-index: 3;
 }

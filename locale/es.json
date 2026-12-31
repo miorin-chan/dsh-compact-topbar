@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Barra superior compacta",
-    "description": "Reúne los botones de barra lateral, el título de la sesión y los controles en una barra superior de una fila en pantallas estrechas. Abra insignias, vistas y herramientas desde el panel; opcionalmente actívelo para todo ancho."
+    "description": "En pantallas estrechas, reúne los botones de las barras laterales, el título de la sesión y los controles en una fila. Toca el título para ver insignias, vistas y herramientas. También funciona en pantallas anchas."
   }
 }

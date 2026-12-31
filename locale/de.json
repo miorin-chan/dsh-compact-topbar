@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Kompakte Kopfleiste",
-    "description": "Fasst Seitenleisten-Schalter, Sitzungstitel und Aktionen auf schmalen Bildschirmen in einer einzeiligen Kopfleiste zusammen. Abzeichen, Ansichten und Werkzeuge öffnen Sie im Klappbereich; optional gilt dies für alle Fensterbreiten."
+    "description": "Fasst auf schmalen Bildschirmen Seitenleistenschalter, Sitzungstitel und Aktionen in einer Zeile zusammen. Tippen Sie auf den Titel, um Abzeichen, Ansichten und Werkzeuge zu öffnen. Optional für alle Fensterbreiten verfügbar."
   }
 }

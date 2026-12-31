@@ -26,7 +26,6 @@ import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import {
   IconChevronLeftOutlineRegular,
-  IconEllipsisOutlineRegular,
   IconPanelLeftOutlineRegular,
   StateDot,
   Tooltip,
@@ -62,19 +61,16 @@ const GLOBAL_PANEL_ATTR = 'data-dsh-compact-topbar-global-panel'
 const TRAY_ATTR = 'data-dsh-topbar-tray'
 const INTERACTIVE_TITLE_ATTR = 'data-dsh-topbar-title-interactive'
 const SHADOW_PRIORITY = -10
-const DEFAULT_VIEW_TAB_INDEX = 0
 const ISLAND_PLUGIN = '@deepseek-ai/dsh-client-ui-session-panel'
 
 interface TraySnapshot {
   readonly open: boolean
   readonly hasContent: boolean
-  readonly nonDefaultView: boolean
 }
 
 const INITIAL_TRAY: TraySnapshot = {
   open: false,
   hasContent: false,
-  nonDefaultView: false,
 }
 
 function createTrayStore() {
@@ -99,14 +95,9 @@ function createTrayStore() {
       state = { ...state, open: !state.open }
       emit()
     },
-    setMeta(hasContent: boolean, nonDefaultView: boolean): void {
-      const nextOpen = hasContent ? state.open : false
-      if (
-        state.hasContent === hasContent
-        && state.nonDefaultView === nonDefaultView
-        && state.open === nextOpen
-      ) return
-      state = { open: nextOpen, hasContent, nonDefaultView }
+    setHasContent(hasContent: boolean): void {
+      if (state.hasContent === hasContent) return
+      state = { open: hasContent && state.open, hasContent }
       emit()
     },
     reset(): void {
@@ -212,14 +203,6 @@ function hasHeaderUtilityContent(header: HTMLElement): boolean {
   return hasVisibleElement(moreFactory)
 }
 
-function hasNonDefaultActiveTab(header: HTMLElement): boolean {
-  const tabs = header.querySelectorAll<HTMLButtonElement>('[data-conversation-tabs] [role="tab"]')
-  if (tabs.length === 0) return false
-  // The default fixed view always sits at index 0; false covers both visible
-  // non-default tabs and tabs folded into ConversationSession's More menu.
-  return tabs[DEFAULT_VIEW_TAB_INDEX]?.getAttribute('aria-selected') === 'false'
-}
-
 function measureTrayHeader(header: HTMLElement) {
   const hasTabs = header.querySelector('[data-conversation-tabs]') !== null
   const hasActions = hasVisibleElement(header.querySelector('[data-slot="conversation.session.header.actions"]'))
@@ -227,10 +210,7 @@ function measureTrayHeader(header: HTMLElement) {
   header.setAttribute('data-dsh-ctb-row-tabs', hasTabs ? '1' : '0')
   header.setAttribute('data-dsh-ctb-row-actions', hasActions ? '1' : '0')
   header.setAttribute('data-dsh-ctb-row-utils', hasUtils ? '1' : '0')
-  return {
-    hasContent: hasTabs || hasActions || hasUtils,
-    nonDefaultView: hasNonDefaultActiveTab(header),
-  }
+  return hasTabs || hasActions || hasUtils
 }
 
 function clearHeaderAttrs(header: HTMLElement | null): void {
@@ -239,33 +219,37 @@ function clearHeaderAttrs(header: HTMLElement | null): void {
   header.removeAttribute('data-dsh-ctb-row-tabs')
   header.removeAttribute('data-dsh-ctb-row-actions')
   header.removeAttribute('data-dsh-ctb-row-utils')
-  header.style.removeProperty('--dsh-ctb-island-right')
-  header.style.removeProperty('--dsh-ctb-island-reserve')
   header.querySelector('nav')?.removeAttribute(INTERACTIVE_TITLE_ATTR)
 }
 
-function syncIslandReserve(header: HTMLElement, open: boolean): void {
-  if (!open) {
-    header.style.removeProperty('--dsh-ctb-island-right')
-    header.style.removeProperty('--dsh-ctb-island-reserve')
-    return
+// The tray tools may widen grid column 3. Track only the controls in row 1,
+// including changes to the session panel while the tray is open.
+function observeHeaderControls(header: HTMLElement) {
+  let corner: Element | null = null
+  let island: Element | null = null
+  const sync = () => {
+    header.style.setProperty('--dsh-ctb-corner-width', `${corner?.getBoundingClientRect().width ?? 0}px`)
+    header.style.setProperty('--dsh-ctb-island-width', `${island?.getBoundingClientRect().width ?? 0}px`)
   }
-  const island = header.querySelector<HTMLElement>(`[data-plugin="${ISLAND_PLUGIN}"] [data-session-panel-toggle]`)
-  if (island === null) {
-    header.style.removeProperty('--dsh-ctb-island-right')
-    header.style.removeProperty('--dsh-ctb-island-reserve')
-    return
+  const observer = new ResizeObserver(sync)
+  return {
+    refresh() {
+      const nextCorner = header.querySelector('[data-conversation-header-corner]')
+      const nextIsland = header.querySelector(`[data-plugin="${ISLAND_PLUGIN}"] [data-session-panel-toggle]`)
+      if (nextCorner === corner && nextIsland === island) return
+      observer.disconnect()
+      corner = nextCorner
+      island = nextIsland
+      if (corner) observer.observe(corner)
+      if (island) observer.observe(island)
+      sync()
+    },
+    dispose() {
+      observer.disconnect()
+      header.style.removeProperty('--dsh-ctb-corner-width')
+      header.style.removeProperty('--dsh-ctb-island-width')
+    },
   }
-  const corner = header.querySelector<HTMLElement>('[data-conversation-header-corner]')
-  const headerRect = header.getBoundingClientRect()
-  const cornerRect = corner?.getBoundingClientRect()
-  const islandRect = island.getBoundingClientRect()
-  const rightPad = cornerRect && headerRect.width > 0
-    ? Math.max(10, Math.ceil(headerRect.right - cornerRect.left + 4))
-    : 86
-  const reserve = islandRect.width > 0 ? Math.ceil(islandRect.width + 6) : 0
-  header.style.setProperty('--dsh-ctb-island-right', `${rightPad}px`)
-  header.style.setProperty('--dsh-ctb-island-reserve', `${reserve}px`)
 }
 
 function isInsideOpenPopover(target: EventTarget | null): boolean {
@@ -401,21 +385,25 @@ function CompactLeadingBar(
   )
 }
 
-function CompactHeaderLeading({ tray }: PropsRuntime<'conversation.header.leading'> & { readonly tray: TrayStore }): ReactNode {
+function CompactHeaderLeading({ tray, t }: PropsRuntime<'conversation.header.leading'> & PropsLocale<typeof NS> & { readonly tray: TrayStore }): ReactNode {
+  const [title, setTitle] = useState<HTMLElement | null>(null)
   const markerRef = useRef<HTMLSpanElement>(null)
   const trayState = useSyncExternalStore(tray.subscribe, tray.getSnapshot)
 
   useLayoutEffect(() => {
     const header = markerRef.current?.closest('header') ?? null
     if (header === null) return
+    const controls = observeHeaderControls(header)
     const syncMeta = () => {
-      const { hasContent, nonDefaultView } = measureTrayHeader(header)
-      tray.setMeta(hasContent, nonDefaultView)
+      controls.refresh()
+      const hasContent = measureTrayHeader(header)
+      tray.setHasContent(hasContent)
       const nav = header.querySelector('nav')
       if (nav !== null) {
         if (hasContent) nav.setAttribute(INTERACTIVE_TITLE_ATTR, '')
         else nav.removeAttribute(INTERACTIVE_TITLE_ATTR)
       }
+      setTitle(hasContent ? nav?.querySelector<HTMLElement>(':scope > span:last-child') ?? null : null)
     }
     syncMeta()
     const Observer = header.ownerDocument?.defaultView?.MutationObserver
@@ -425,26 +413,54 @@ function CompactHeaderLeading({ tray }: PropsRuntime<'conversation.header.leadin
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['aria-selected', 'hidden'],
+      attributeFilter: ['hidden'],
     })
     return () => {
       observer?.disconnect()
+      controls.dispose()
       clearHeaderAttrs(header)
       tray.reset()
     }
   }, [tray])
 
+  // The native crumb is already focusable for its context menu. Keep the
+  // subagent's separate menu button (and its keyboard events) intact.
+  useLayoutEffect(() => {
+    if (!title) return
+    const hasSwitcher = !!title.querySelector('[data-subagent-action] button')
+    const attrs = ['role', 'tabindex', 'aria-expanded', 'aria-label', 'aria-description', 'aria-keyshortcuts'] as const
+    const original = attrs.map(key => [key, title.getAttribute(key)] as const)
+    const action = trayState.open ? t('trayClose') : t('trayOpen')
+    if (hasSwitcher) {
+      // A button role would hide the native switcher from assistive technology.
+      title.setAttribute('role', 'group')
+      title.setAttribute('aria-label', action)
+    } else {
+      title.setAttribute('role', 'button')
+      title.setAttribute('aria-expanded', String(trayState.open))
+      title.setAttribute('aria-description', action)
+    }
+    title.tabIndex = 0
+    title.setAttribute('aria-keyshortcuts', 'Enter Space')
+    const onKey = (event: KeyboardEvent) => {
+      if (event.target !== title || (event.key !== 'Enter' && event.key !== ' ')) return
+      event.preventDefault()
+      if (!event.repeat) tray.toggle()
+    }
+    title.addEventListener('keydown', onKey)
+    return () => {
+      title.removeEventListener('keydown', onKey)
+      for (const [key, value] of original) {
+        if (value === null) title.removeAttribute(key)
+        else title.setAttribute(key, value)
+      }
+    }
+  }, [title, tray, trayState.open, t])
+
   useLayoutEffect(() => {
     const header = markerRef.current?.closest('header') ?? null
     if (header === null) return
-    if (trayState.open && trayState.hasContent) {
-      // Measure Dynamic Island before flipping to absolute positioning.
-      syncIslandReserve(header, true)
-      header.setAttribute(TRAY_ATTR, 'open')
-    } else {
-      header.setAttribute(TRAY_ATTR, 'closed')
-      syncIslandReserve(header, false)
-    }
+    header.setAttribute(TRAY_ATTR, trayState.open && trayState.hasContent ? 'open' : 'closed')
   }, [trayState.open, trayState.hasContent])
 
   useEffect(() => {
@@ -460,20 +476,17 @@ function CompactHeaderLeading({ tray }: PropsRuntime<'conversation.header.leadin
         queueMicrotask(() => { tray.setOpen(false) })
         return
       }
-      const nav = header.querySelector('nav')
-      if (nav === null || !nav.contains(target)) return
-      // Ancestor breadcrumb buttons and lineage switchers keep their own actions.
-      if (target.closest('button, a, [role="button"], [role="menuitem"]') !== null) return
-      const lastSeg = nav.querySelector(':scope > span:last-child')
-      const onCurrentTitle = lastSeg !== null && lastSeg.contains(target)
-      const onFallbackTitle = target.parentElement === nav && target.tagName === 'SPAN'
-      if (onCurrentTitle || onFallbackTitle) {
-        tray.toggle()
-      }
+      if (!title?.contains(target)) return
+      // DSH wraps the subagent label and its arrow in one native switcher.
+      // Only the text opens the tray. Leave the arrow and keyboard click to DSH.
+      if (target.closest('[data-subagent-action] button > span')) {
+        event.stopPropagation()
+      } else if (target.closest('button, a, [role=menuitem]')) return
+      tray.toggle()
     }
     header.addEventListener('click', onHeaderClick)
     return () => { header.removeEventListener('click', onHeaderClick) }
-  }, [tray])
+  }, [tray, title])
 
   useEffect(() => {
     if (!trayState.open) return
@@ -490,16 +503,11 @@ function CompactHeaderLeading({ tray }: PropsRuntime<'conversation.header.leadin
       if (event.key !== 'Escape' || event.defaultPrevented) return
       tray.setOpen(false)
     }
-    const onResize = () => {
-      if (header !== null) syncIslandReserve(header, true)
-    }
     doc.addEventListener('pointerdown', onPointerDown, true)
     doc.addEventListener('keydown', onKeyDown)
-    doc.defaultView?.addEventListener('resize', onResize)
     return () => {
       doc.removeEventListener('pointerdown', onPointerDown, true)
       doc.removeEventListener('keydown', onKeyDown)
-      doc.defaultView?.removeEventListener('resize', onResize)
     }
   }, [tray, trayState.open])
 
@@ -519,36 +527,16 @@ function CompactHeaderCorner(
   const { sessionId, tray, getSidebarRight, t } = props
   const cornerRef = useRef<HTMLDivElement>(null)
   const frame = useFrameState(cornerRef)
-  const trayState = useSyncExternalStore(tray.subscribe, tray.getSnapshot)
 
   // Close the tray whenever the user switches to another conversation.
   useEffect(() => {
     tray.setOpen(false)
   }, [sessionId, tray])
 
-  const trayLabel = trayState.open ? t('trayClose') : t('trayOpen')
   const rightLabel = frame.rightbarExpanded ? t('rightClose') : t('rightOpen')
 
   return (
     <div ref={cornerRef} className="dsh-ctb-corner" data-atlas-landmark="compact-topbar">
-      {trayState.hasContent && (
-        <Tooltip label={trayLabel} side="bottom" delayMs={500} portal>
-          <button
-            type="button"
-            className="dsh-ctb-btn"
-            data-dsh-topbar-tray-toggle=""
-            data-open={trayState.open || undefined}
-            aria-label={trayLabel}
-            aria-expanded={trayState.open}
-            onClick={() => { tray.toggle() }}
-          >
-            <IconEllipsisOutlineRegular size={16} />
-            {!trayState.open && trayState.nonDefaultView && (
-              <span className="dsh-ctb-view-dot" aria-hidden="true" />
-            )}
-          </button>
-        </Tooltip>
-      )}
       <Tooltip label={rightLabel} side="bottom" delayMs={500} portal>
         <button
           type="button"
@@ -621,6 +609,7 @@ function CompactTopbarController({
     ))))
     disposers.push(ctx.slots.inject('conversation.header.leading', () => ctx.slots.register({
       name: 'conversation.header.leading',
+      locale: NS,
     }, props => (
       <CompactHeaderLeading {...props} tray={tray} />
     ))))

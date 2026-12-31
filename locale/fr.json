@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Barre supérieure compacte",
-    "description": "Regroupe les boutons des barres latérales, le titre de session et les commandes sur une barre supérieure d'une ligne sur écran étroit. Ouvrez badges, vues et outils depuis le tiroir ; activable sur toutes les largeurs."
+    "description": "Sur les écrans étroits, les commandes et le titre de la session tiennent sur une ligne. Touchez le titre pour afficher les badges, les vues et les outils. Cette disposition peut aussi s’appliquer aux écrans larges."
   }
 }

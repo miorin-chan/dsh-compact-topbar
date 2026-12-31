@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Compact top bar",
-    "description": "Consolidate sidebar toggles, the session title, and controls into a single-row top bar on narrow screens, with a compact tray for badges, views, and tools. Optionally enable across all window widths.",
+    "description": "Keep sidebar toggles, the session title, and controls on one row on narrow screens. Tap the title for badges, views, and tools. Choose Always on to use this layout at every width.",
     "detail": "docs/DETAIL.md"
   }
 }

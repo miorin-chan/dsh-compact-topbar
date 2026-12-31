@@ -12,11 +12,13 @@
 
 - `shell.leading`（`priority: -10`）：渲染左侧栏开关（叠加背景会话状态 `StateDot`），
   全局面板下附加返回对话按钮与 `sidebar.panellist` 当前面板标题。
-- `conversation.header.leading`：监听 `<header>` 内部行内容与激活视图，
-  写入 `data-dsh-topbar-tray` / `data-dsh-ctb-row-*`，渲染托盘悬浮卡片 `.dsh-ctb-tray-card`，并接管标题文字点击、
-  `Escape` 与外部指针关闭。
-- `conversation.session.header.corner`（`priority: -10`）：
-  渲染托盘开关（仅存在可收纳内容时显示）与右侧栏开关（经可选注入的 `ctx.sidebarRight.toggleExpanded()` 驱动）。
+- `conversation.header.leading` 监听标题与托盘内容，写入 `data-dsh-topbar-tray` 和 `data-dsh-ctb-row-*`，
+  渲染悬浮卡片 `.dsh-ctb-tray-card`。
+  当前标题支持点按和键盘开合，子代理切换器只将文字点击交给托盘。
+  `Escape` 和外部指针关闭托盘。
+- `conversation.session.header.corner`（`priority: -10`）只渲染右侧栏开关，
+  经可选注入的 `ctx.sidebarRight.toggleExpanded()` 驱动。
+  切换会话时关闭托盘。
 
 ## 无搬运 CSS Grid 排布
 
@@ -31,9 +33,9 @@
 - `<header>` 固定 `height: 44px; overflow: visible;`，展开托盘时仅让悬浮行溢出到底部，不改变对话滚动视口高度。
 - 托盘收起时隐藏 `.headerActions`、`.tabs` 以及 `.headerUtilities` 中除灵动岛
   （`@deepseek-ai/dsh-client-ui-session-panel`）外的所有控件和原生 `contextMenu.button`。
-- 托盘展开时将灵动岛按钮通过 `position: absolute` 固定在第一行右侧，
-  并测量宽度写入 `--dsh-ctb-island-right` 与 `--dsh-ctb-island-reserve` 避免遮挡标题；
-  即使不存在其他工具项（`data-dsh-ctb-row-utils="0"`），
+- 托盘展开时，标题跨越整个网格，只给右侧栏开关和灵动岛预留原有空间，避免工具行的列宽挤压标题。
+  `ResizeObserver` 跟踪两者宽度并更新 `--dsh-ctb-corner-width` 和 `--dsh-ctb-island-width`。
+  灵动岛通过 `position: absolute` 固定在第一行右侧。即使不存在其他工具项（`data-dsh-ctb-row-utils="0"`），
   也将 `.headerUtilities` 设为 `display: contents` 以保证灵动岛仍然可见。
 
 ## 层叠顺序不变量

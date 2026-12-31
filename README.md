@@ -8,8 +8,10 @@ with an on-demand popover tray and a cohesive 48 px header for global panels.
 
 ## Usage
 
-- **Open or close the tray**: tap or click the current session title or the `⋯` button on the right.
-  Ancestor breadcrumbs and subagent switchers keep their native navigation.
+- Tap the current session title to open or close the tray.
+  With the title focused, press Enter or Space.
+  Use the arrow beside a subagent title to switch subagents.
+  Select an ancestor to return to that session.
 - **Background attention dot**: while the left sidebar is collapsed, the top-left toggle shows a status dot
   when other non-archived sessions are waiting, running, or have unread completions.
 - **Activation scope**: defaults to **Narrow only**.

@@ -52,15 +52,53 @@ async function seed(home: string, workspace: string, ids: string[]) {
 const opener = bySel('[data-dsh-compact-topbar-leading] [data-sidebar-opener]')
 const nav = bySel('[data-dsh-compact-topbar] header nav')
 
-async function tapOpener(page: Page) {
-  const point = await page.center(opener)
-  assert.ok(point)
+const tray = bySel('[data-dsh-topbar-tray-card]')
+const switcher = '[data-subagent-action] button'
+
+async function tap(page: Page, finder: string) {
+  const point = await page.center(finder)
+  assert.ok(point, `Cannot tap ${finder}`)
   await page.session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
   await page.session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await page.waitFor(`!!document.querySelector('[data-sidebar-drawer]:not([data-sidebar-collapsed])')`)
 }
 
-test('phone titles clear the sidebar opener and tapping it opens the drawer', async () => {
+async function checkTray(page: Page, subagent: boolean) {
+  assert.equal(await page.eval(`document.querySelectorAll('.dsh-ctb-corner button').length`), 1)
+  const label = bySel(`header nav > span:last-child ${subagent ? `${switcher} > span` : '> span:not([aria-hidden])'}`)
+  const bounds = `(() => {
+    const { left, width } = (${label}).getBoundingClientRect()
+    const { right } = (${nav}).lastElementChild.getBoundingClientRect()
+    const controls = document.querySelectorAll('header [data-session-panel-toggle], header [data-sidebar-right-expand]')
+    const limit = Math.min(...[...controls].map(button => button.getBoundingClientRect().left))
+    return { left, width, right, clear: width > 0 && right <= limit }
+  })()`
+  const closed = await page.eval(bounds) as { clear: boolean }
+  assert.ok(closed.clear, 'the title must be visible and clear of the right controls')
+  await tap(page, label)
+  await page.waitFor(`Boolean(${tray})`, 3000)
+  assert.deepEqual(await page.eval(bounds), closed, 'opening the tray must preserve the visible title and its clearance')
+  await tap(page, label)
+  await page.waitFor(`!(${tray})`, 3000)
+  await page.eval(`(${nav}).lastElementChild.focus()`)
+  await page.key('Enter')
+  await page.waitFor(`Boolean(${tray})`, 3000)
+  await page.key(' ')
+  await page.waitFor(`!(${tray})`, 3000)
+  if (subagent) {
+    await tap(page, bySel(`header nav ${switcher} svg`))
+    await page.waitFor(`!!document.querySelector('header nav ${switcher}[aria-expanded=true]')`, 3000)
+    assert.equal(await page.eval(`Boolean(${tray})`), false)
+    await page.key('Escape')
+    await page.waitFor(`!!document.querySelector('header nav ${switcher}[aria-expanded=false]')`, 3000)
+    await page.eval(`(${nav}).querySelector('${switcher}').focus()`)
+    await page.key('Enter')
+    await page.waitFor(`!!document.querySelector('header nav ${switcher}[aria-expanded=true]')`, 3000)
+    assert.equal(await page.eval(`Boolean(${tray})`), false)
+    await page.key('Escape')
+  }
+}
+
+test('compact titles toggle the tray and stay clear of the sidebar opener', async () => {
   const ids: string[] = []
   await runDisposableWebProfile({
     plugins: [resolve(import.meta.dirname, '..')],
@@ -87,10 +125,17 @@ test('phone titles clear the sidebar opener and tapping it opens the drawer', as
           return Math.min(...rects.map(rect => rect.left)) - right
         })()`)
         assert.ok(typeof gap === 'number' && gap >= 6, `${name} at ${width}px: gap ${gap}px`)
-        await tapOpener(page)
+        await checkTray(page, name === 'subagent')
+        await tap(page, opener)
+        await page.waitFor(`!!document.querySelector('[data-sidebar-drawer]:not([data-sidebar-collapsed])')`)
         console.log(`${name} at ${width}px: gap ${gap}px, drawer opened`)
         await page.key('Escape')
         await page.waitFor(`!!document.querySelector('[data-sidebar-drawer][data-sidebar-collapsed]')`)
+      }
+      if (name === 'child') {
+        await tap(page, bySel('header nav > span:first-child > button'))
+        await page.waitFor(`(${nav})?.textContent === ${JSON.stringify(short)}`, 3000)
+        assert.equal(await page.eval(`Boolean(${tray})`), false)
       }
     }
   })

@@ -17,14 +17,14 @@
       "landmark": {
         "anchor": "compact-topbar",
         "text": {
-          "de": "Die einzeilige Kopfleiste zeigt Seitenleisten-Schalter, Titel und das Menü für Abzeichen, Ansichten und Werkzeuge.",
-          "en": "The single-row top bar holds sidebar toggles, the title, and the button for badges, views, and tools.",
-          "es": "La barra superior de una fila reúne los botones laterales, el título y el menú de insignias, vistas y herramientas.",
-          "fr": "La barre supérieure d'une ligne réunit les boutons latéraux, le titre et le bouton des badges, vues et outils.",
-          "ja": "1行のトップバーにサイドバーの切り替え、タイトル、バッジ・表示・ツールのボタンがまとまります。",
-          "pt": "A barra superior de uma linha reúne os botões laterais, o título e o menu de selos, visualizações e ferramentas.",
-          "ru": "Однострочная верхняя панель объединяет кнопки боковых панелей, заголовок и кнопку значков, представлений и инструментов.",
-          "zh": "单行顶栏包含左右侧栏开关、会话标题以及展开徽章、视图和工具的更多按钮。"
+          "de": "Tippen Sie in der einzeiligen Kopfleiste auf den Sitzungstitel, um Abzeichen, Ansichten und Werkzeuge ein- oder auszublenden.",
+          "en": "Tap the session title between the sidebar toggles to show or hide badges, views, and tools.",
+          "es": "Toca el título de la sesión en la barra superior para mostrar u ocultar insignias, vistas y herramientas.",
+          "fr": "Touchez le titre de la session dans la barre supérieure pour afficher ou masquer les badges, les vues et les outils.",
+          "ja": "トップバーのセッション名をタップすると、バッジ・ビュー・ツールの表示と非表示を切り替えられます。",
+          "pt": "Toque no título da sessão na barra superior para mostrar ou ocultar selos, visualizações e ferramentas.",
+          "ru": "Нажмите на заголовок сеанса на верхней панели, чтобы показать или скрыть значки, представления и инструменты.",
+          "zh": "点按单行顶栏中左右侧栏开关之间的会话标题，可展开或收起徽章、视图和工具。"
         },
         "when": {
           "de": "Standardmäßig nur auf schmalen Bildschirmen. „Immer aktiv“ gilt für alle Fensterbreiten.",
