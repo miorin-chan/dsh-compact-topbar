@@ -111,8 +111,9 @@ ${FRAME} .dsh-ctb-view-dot {
 }
 
 /* ---- Frame leading seat: conversation mode ---- */
+/* The native title cluster resets the host inset. Keep our own through display: contents. */
 ${FRAME}:not([data-dsh-compact-topbar-global-panel]):has(> [data-shell-leading]) {
-  --dsh-frame-leading-clearance: 52px;
+  --dsh-ctb-leading-clearance: 52px;
 }
 ${FRAME}:not([data-dsh-compact-topbar-global-panel]) > [data-shell-leading] {
   top: 4px;
@@ -122,7 +123,7 @@ ${FRAME}:not([data-dsh-compact-topbar-global-panel]) > [data-shell-leading] {
   align-items: center;
 }
 html[data-platform='darwin']:not([data-fullscreen]) ${FRAME}:not([data-dsh-compact-topbar-global-panel]):has(> [data-shell-leading]) {
-  --dsh-frame-leading-clearance: 128px;
+  --dsh-ctb-leading-clearance: 128px;
 }
 html[data-platform='darwin']:not([data-fullscreen]) ${FRAME}:not([data-dsh-compact-topbar-global-panel]) > [data-shell-leading] {
   left: 84px;
@@ -208,7 +209,7 @@ ${MAIN_HEADER} nav {
   min-width: 0;
   max-width: 100%;
   flex-shrink: 1 !important;
-  padding-inline-start: max(4px, calc(var(--dsh-frame-leading-clearance, 0px) - 10px));
+  padding-inline-start: max(4px, calc(var(--dsh-ctb-leading-clearance, 0px) - 10px));
   padding-inline-end: 6px;
 }
 ${MAIN_HEADER}[data-dsh-topbar-tray='open'] nav {
