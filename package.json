@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-compact-topbar",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "license": "MIT",
   "description": "Consolidate sidebar toggles, the session title, and controls into a single-row top bar on narrow screens, with a compact tray for badges, views, and tools. Optionally enable across all window widths.",
   "type": "module",
