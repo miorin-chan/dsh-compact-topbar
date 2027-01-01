@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-compact-topbar",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "license": "MIT",
   "description": "Consolidate sidebar toggles, the session title, and controls into a single-row top bar on narrow screens, with a compact tray for badges, views, and tools. Optionally enable across all window widths.",
   "type": "module",
@@ -96,7 +96,7 @@
     "@miorin/dsh-plugin-knobs-ui": "0.1.3",
     "@miorin/dsh-plugin-shots": "0.1.6",
     "@miorin/dsh-plugin-test-kit": "0.1.1",
-    "@miorin/dsh-session-list": "link:../../packages/dsh-session-list",
+    "@miorin/dsh-session-list": "0.2.7",
     "@types/node": "22.20.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
