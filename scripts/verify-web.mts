@@ -3,10 +3,7 @@ import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { zstdCompressSync } from 'node:zlib'
-import { sessionProjectKey } from '@miorin/dsh-plugin-shots'
-import { sessionJournal } from '../../../tools/dsh-web-dev-sessions.mts'
-import { runDisposableWebProfile } from '../../../tools/dsh-web-drive/lib/harness.mts'
-import { bySel, dismissWelcomeNotice, type Page } from '../../../tools/dsh-web-drive/lib/page.mts'
+import { bySel, dismissWelcomeNotice, runDisposableWebProfile, sessionJournal, sessionProjectKey, type Page } from '@miorin/dsh-web-drive'
 
 const short = '清单'
 const cases = [
