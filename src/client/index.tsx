@@ -36,7 +36,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type { ISidebarRight } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { PropsLocale, PropsRuntime, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
-import { useMediaQuery } from '@miorin/dsh-client-micro-ui/use-media'
+import { useMediaQuery } from '@miorin/workbench-ui/use-media'
 import {
   provideAtlasPreferences,
   resolveLocalStorage,
